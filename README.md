@@ -4,10 +4,12 @@ A small [Noctalia](https://noctalia.dev/) plugin that adds a **Gamemode** tile t
 **Control Center → Home**. One click enables Hyprland tearing for fullscreen apps,
 the next click disables it.
 
+Repository: https://github.com/h4ze404/tearing_noctalia
+
 ## Repository layout
 
 This is a Noctalia **plugin source repository**. Each plugin lives in its own
-subdirectory matching the part of its ID after `/`, so `h4ze404/tearing_noctalia` lives in
+subdirectory matching the part of its ID after `/`, so `h4ze404/gamemode` lives in
 [`gamemode/`](gamemode/).
 
 ```text
@@ -30,7 +32,7 @@ subdirectory matching the part of its ID after `/`, so `h4ze404/tearing_noctalia
 ## Install from this repo
 
 ```sh
-noctalia msg plugins source add my-gm git https://github.com/h4ze404/tearing_noctalia.git
+noctalia msg plugins source add tearing-noctalia git https://github.com/h4ze404/tearing_noctalia.git
 noctalia msg plugins enable h4ze404/gamemode
 ```
 
@@ -53,7 +55,7 @@ enable the plugin, then **Settings → Control Center** to add the shortcut.
 ## Updating
 
 ```sh
-noctalia msg plugins update my-gm
+noctalia msg plugins update tearing-noctalia
 ```
 
 ## Local development
@@ -69,7 +71,7 @@ noctalia msg plugins enable h4ze404/gamemode
 
 ```sh
 noctalia msg plugins disable h4ze404/gamemode
-noctalia msg plugins source remove my-gm
+noctalia msg plugins source remove tearing-noctalia
 ```
 
 Remove the `[[control_center.shortcuts]]` entry with
