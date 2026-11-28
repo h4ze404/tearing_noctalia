@@ -1,82 +1,140 @@
-# Noctalia Gamemode
+# Gamemode для Noctalia
 
-A small [Noctalia](https://noctalia.dev/) plugin that adds a **Gamemode** tile to
-**Control Center → Home**. One click enables Hyprland tearing for fullscreen apps,
-the next click disables it.
+Небольшой плагин для [Noctalia](https://noctalia.dev/), который добавляет плитку
+**Gamemode** на главную вкладку **Центра управления** (Control Center → Home).
 
-Repository: https://github.com/h4ze404/tearing_noctalia
+- **Левый клик** — включить тиринг в Hyprland для полноэкранных приложений.
+- **Правый клик** — перечитать текущее состояние Hyprland и обновить плитку.
+- Повторный левый клик — выключить тиринг.
 
-## Repository layout
+Плагин **не отключает и не меняет эффекты Hyprland**: анимации, тени, размытие,
+прозрачность и всё остальное остаётся как есть.
 
-This is a Noctalia **plugin source repository**. Each plugin lives in its own
-subdirectory matching the part of its ID after `/`, so `h4ze404/gamemode` lives in
-[`gamemode/`](gamemode/).
+Репозиторий: https://github.com/h4ze404/tearing_noctalia
+
+## Структура репозитория
+
+Это репозиторий-источник плагинов Noctalia. Каждый плагин лежит в отдельной
+папке, имя которой совпадает с частью ID после слеша. Для `h4ze404/gamemode`
+это папка [`gamemode/`](gamemode/).
 
 ```text
 .
-├── catalog.toml          # catalog for the plugin store / compatibility checks
-├── LICENSE               # MIT
+├── README.md              # этот файл: описание и установка
+├── catalog.toml           # каталог плагинов для Noctalia
+├── LICENSE                # лицензия MIT
 └── gamemode/
-    ├── plugin.toml       # manifest
-    ├── shortcut.luau     # control-center tile logic
-    └── README.md         # plugin page shown in the store
+    ├── plugin.toml        # манифест плагина
+    ├── shortcut.luau      # логика плитки в Центре управления
+    └── README.md          # описание плагина (показывается в магазине)
 ```
 
-## Requirements
+## Требования
 
-- Noctalia v5.x with plugin API **24 or newer** (tested on v5.6.0)
-- Hyprland **0.57+** using a Lua config (the plugin uses `hyprctl eval`, not
-  `hyprctl keyword`)
-- `hyprctl` available in `PATH`
+- Noctalia v5.x с plugin API **24 или новее** (проверено на v5.6.0).
+- Hyprland **0.57+** с Lua-конфигурацией. Плагин использует `hyprctl eval`,
+  потому что обычный `hyprctl keyword` с Lua-конфигом не работает.
+- `hyprctl` доступен в `PATH`.
 
-## Install from this repo
+## Установка с GitHub
+
+### 1. Если раньше плагин стоял локально — удалите старую копию
+
+Локальная копия в `~/.local/share/noctalia/plugins/` имеет более высокий
+приоритет, чем git-источник. Пока она есть, обновления с GitHub не будут
+применяться.
+
+```sh
+noctalia msg plugins disable h4ze404/gamemode
+rm -rf ~/.local/share/noctalia/plugins/gamemode
+```
+
+### 2. Добавьте репозиторий как источник
 
 ```sh
 noctalia msg plugins source add tearing-noctalia git https://github.com/h4ze404/tearing_noctalia.git
+```
+
+### 3. Включите плагин
+
+```sh
 noctalia msg plugins enable h4ze404/gamemode
 ```
 
-Then add the tile to Control Center Home in `~/.config/noctalia/config.toml`:
+### 4. Добавьте плитку на главную вкладку Центра управления
+
+В файле `~/.config/noctalia/config.toml`:
 
 ```toml
 [[control_center.shortcuts]]
 type = "h4ze404/gamemode:toggle"
 ```
 
-Reload the config:
+Если у вас уже есть другие плитки, просто добавьте эту в список. Плиток на
+главной вкладке — максимум 6 штук.
+
+### 5. Перезагрузите конфиг
 
 ```sh
 noctalia msg config-reload
 ```
 
-You can also do all of this from the GUI: **Settings → Plugins → Add source**,
-enable the plugin, then **Settings → Control Center** to add the shortcut.
+Всё то же самое можно сделать через графический интерфейс:
+**Настройки → Плагины → Добавить источник**, включить плагин, затем
+**Настройки → Центр управления** и добавить ярлык.
 
-## Updating
+## Как пользоваться
+
+Нажмите на часы на панели → вкладка **Home** → плитка **Gamemode Off/On**.
+
+Плитка при загрузке считывает реальное значение через
+`hyprctl getoption general:allow_tearing`, поэтому состояние не сбивается после
+перезапуска Hyprland.
+
+## Обновление
 
 ```sh
 noctalia msg plugins update tearing-noctalia
 ```
 
-## Local development
+## Локальная разработка
+
+Если хотите тестировать прямо из папки на диске:
 
 ```sh
 noctalia msg plugins source add my-dev path ~/dev/noctalia-gamemode
 noctalia msg plugins enable h4ze404/gamemode
 ```
 
-`.luau` edits hot-reload automatically; manifest changes need a config reload.
+Изменения в `.luau` подхватываются автоматически (горячая перезагрузка), а
+изменения в `plugin.toml` требуют перезагрузки конфига.
 
-## Uninstall
+## Удаление
 
 ```sh
 noctalia msg plugins disable h4ze404/gamemode
 noctalia msg plugins source remove tearing-noctalia
 ```
 
-Remove the `[[control_center.shortcuts]]` entry with
-`type = "h4ze404/gamemode:toggle"` from your config if you no longer want the tile.
+Если плитка больше не нужна, уберите из конфига блок:
 
-## License
+```toml
+[[control_center.shortcuts]]
+type = "h4ze404/gamemode:toggle"
+```
 
-MIT — see [LICENSE](LICENSE).
+## Важно про тиринг в Hyprland
+
+Hyprland тирит только тогда, когда окно действительно полноэкранное и поверх
+него ничего нет: ни панели, ни уведомлений, ни других окон. Если панель
+Noctalia мешает тирингу, скройте её отдельно, например:
+
+```sh
+noctalia msg bar-hide
+```
+
+Плагин намеренно этого не делает — он только переключает тиринг.
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE).

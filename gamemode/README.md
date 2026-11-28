@@ -1,52 +1,53 @@
 # Gamemode
 
-Adds a **Gamemode** tile to Noctalia's Control Center → Home tab. It toggles
-Hyprland tearing for fullscreen applications.
+Плагин добавляет плитку **Gamemode** на главную вкладку Центра управления
+Noctalia (Control Center → Home) и переключает тиринг в Hyprland для
+полноэкранных приложений.
 
-## What it changes
+## Что он делает
 
-When enabled:
+При включении:
 
 ```lua
 hl.config({ general = { allow_tearing = true } })
 ```
 
-and a named window rule is enabled:
+и включается именованное правило окна:
 
 ```lua
 hl.window_rule({
-  name    = "noctalia gamemode tearing",
-  match   = { class = ".*", fullscreen = true },
+  name      = "noctalia gamemode tearing",
+  match     = { class = ".*", fullscreen = true },
   immediate = true,
 })
 ```
 
-When disabled, `general.allow_tearing` is set back to `false` and the rule is
-disabled again.
+При выключении `general.allow_tearing` снова становится `false`, а правило
+отключается.
 
-**It does not disable or change any Hyprland effects** — animations, shadows,
-blur, opacity and everything else stay as they are.
+**Плагин не трогает эффекты Hyprland:** анимации, тени, размытие, прозрачность
+и остальное остаются как были.
 
-## Usage
+## Как пользоваться
 
-- **Left click** — toggle tearing on/off.
-- **Right click** — re-read the actual Hyprland state and refresh the tile.
+- **Левый клик** — включить/выключить тиринг.
+- **Правый клик** — обновить состояние из Hyprland.
 
-The tile initializes itself from `hyprctl getoption general:allow_tearing`, so
-it survives a compositor restart.
+При запуске плитка читает текущее значение через
+`hyprctl getoption general:allow_tearing`, поэтому работает и после перезапуска
+Hyprland.
 
-## Notes
+## Важно
 
-Hyprland only tears when a window is truly fullscreen and nothing else is
-visible on that monitor — no bars, overlays, notifications, lock screens or
-other windows. If the Noctalia bar blocks tearing for you, hide it separately
-(for example with `noctalia msg bar-hide`); this plugin deliberately does not
-touch it.
+Hyprland тирит только когда окно по-настоящему полноэкранное и поверх него
+ничего не отображается: ни панели, ни уведомлений, ни блокировочного экрана,
+ни других окон. Если панель Noctalia мешает тирингу, скройте её отдельно,
+например командой `noctalia msg bar-hide`. Плагин намеренно её не трогает.
 
-Because your Hyprland config is Lua-based, the plugin uses `hyprctl eval`.
-The classic `hyprctl keyword` command does not work with a Lua config provider.
+Так как конфигурация Hyprland у вас на Lua, плагин использует `hyprctl eval`.
+Классический `hyprctl keyword` с Lua-конфигом не работает.
 
-## Entry
+## Добавление плитки
 
 ```toml
 [[control_center.shortcuts]]
