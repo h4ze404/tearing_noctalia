@@ -7,7 +7,7 @@ the next click disables it.
 ## Repository layout
 
 This is a Noctalia **plugin source repository**. Each plugin lives in its own
-subdirectory matching the part of its ID after `/`, so `h4ze404/gamemode` lives in
+subdirectory matching the part of its ID after `/`, so `h4ze404/tearing_noctalia` lives in
 [`gamemode/`](gamemode/).
 
 ```text
