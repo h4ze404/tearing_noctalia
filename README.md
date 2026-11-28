@@ -30,7 +30,7 @@ subdirectory matching the part of its ID after `/`, so `h4ze404/tearing_noctalia
 ## Install from this repo
 
 ```sh
-noctalia msg plugins source add my-gm git https://github.com/<USER>/<REPO>.git
+noctalia msg plugins source add my-gm git https://github.com/h4ze404/tearing_noctalia.git
 noctalia msg plugins enable h4ze404/gamemode
 ```
 
