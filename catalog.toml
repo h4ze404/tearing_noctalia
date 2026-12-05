@@ -1,10 +1,10 @@
 [[plugin]]
 id           = "h4ze404/gamemode"
 name         = "Gamemode"
-version      = "1.1.0"
+version      = "1.1.1"
 author       = "h4ze404"
 license      = "MIT"
 icon         = "device-gamepad-2"
 description  = "Toggle tearing for fullscreen apps (Hyprland / Umbriel)"
-plugin_api   = 24
+plugin_api   = 56
 tags         = ["hyprland", "umbriel", "tearing", "gaming"]

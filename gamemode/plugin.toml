@@ -1,7 +1,7 @@
 id         = "h4ze404/gamemode"
 name       = "Gamemode"
-version    = "1.1.0"
-plugin_api = 24
+version    = "1.1.1"
+plugin_api = 56
 author     = "h4ze404"
 license    = "MIT"
 icon       = "device-gamepad-2"

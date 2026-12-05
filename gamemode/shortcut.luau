@@ -17,7 +17,7 @@ local ruleExpr = table.concat({
 
 local backend = nil -- "hyprland" | "umbriel" | "unknown"
 local on = false
-local busy = false
+local busy = true
 
 local function render()
   if backend == "unknown" then
@@ -39,7 +39,7 @@ end
 
 -- Umbriel helpers (shell does JSON/text parsing so luau stays simple).
 local umbrielSetExpr = [[python3 -c '
-import json, subprocess, sys
+import json, subprocess, sys, re
 val = sys.argv[1].lower() == "true"
 r = subprocess.run(["umbriel", "outputs", "--json"], capture_output=True, text=True)
 names = []
@@ -63,17 +63,21 @@ if r.returncode == 0 and r.stdout.strip():
 if not names:
     r2 = subprocess.run(["umbriel", "outputs"], capture_output=True, text=True)
     for line in (r2.stdout or "").splitlines():
-        line = line.strip()
-        if not line or line.lower().startswith(("output", "name", "---", "===", "config", "no ")):
+        if not line or line[:1].isspace():
             continue
-        # common text formats: "DP-1 ..." or "Output DP-1 ..."
+        line = line.strip()
+        if not line or line.lower().startswith(("output", "name", "---", "===", "config", "no ", "modes")):
+            continue
         parts = line.split()
-        if parts and parts[0].lower() == "output" and len(parts) > 1:
-            names.append(parts[1].strip(":"))
-        elif parts:
+        if not parts:
+            continue
+        if parts[0].lower() == "output" and len(parts) > 1:
+            tok = parts[1].strip(":")
+        else:
             tok = parts[0].strip(":")
-            if tok and tok not in ("*", "-"):
-                names.append(tok)
+        # connector names look like HDMI-A-1 / DP-1 / eDP-1
+        if re.match(r"^[A-Za-z][A-Za-z0-9-]*-\d+", tok):
+            names.append(tok)
 seen = set()
 out = []
 for n in names:
@@ -93,7 +97,7 @@ sys.exit(1 if bad else 0)
 ' ]]
 
 local umbrielGetExpr = [[python3 -c '
-import json, subprocess, sys
+import json, subprocess, sys, re
 r = subprocess.run(["umbriel", "outputs", "--json"], capture_output=True, text=True)
 names = []
 if r.returncode == 0 and r.stdout.strip():
@@ -116,16 +120,21 @@ if r.returncode == 0 and r.stdout.strip():
 if not names:
     r2 = subprocess.run(["umbriel", "outputs"], capture_output=True, text=True)
     for line in (r2.stdout or "").splitlines():
+        if not line or line[:1].isspace():
+            continue
         line = line.strip()
-        if not line or line.lower().startswith(("output", "name", "---", "===", "config", "no ")):
+        if not line or line.lower().startswith(("output", "name", "---", "===", "config", "no ", "modes")):
             continue
         parts = line.split()
-        if parts and parts[0].lower() == "output" and len(parts) > 1:
-            names.append(parts[1].strip(":"))
-        elif parts:
+        if not parts:
+            continue
+        if parts[0].lower() == "output" and len(parts) > 1:
+            tok = parts[1].strip(":")
+        else:
             tok = parts[0].strip(":")
-            if tok and tok not in ("*", "-"):
-                names.append(tok)
+        # connector names look like HDMI-A-1 / DP-1 / eDP-1
+        if re.match(r"^[A-Za-z][A-Za-z0-9-]*-\d+", tok):
+            names.append(tok)
 seen = set()
 out = []
 for n in names:
@@ -221,12 +230,15 @@ local function initForBackend(name)
   elseif backend == "umbriel" then
     refreshUmbriel()
   else
+    busy = false
     notifyUnsupported()
     render()
   end
 end
 
 local function detect()
+  busy = true
+  render()
   -- Prefer the actually running compositor.
   noctalia.runAsync({
     "sh", "-c",
@@ -261,11 +273,17 @@ function onClick()
 end
 
 function onRightClick()
+  if busy then
+    return
+  end
+  busy = true
+  render()
   if backend == "hyprland" then
     refreshHyprland(false)
   elseif backend == "umbriel" then
     refreshUmbriel()
   else
+    busy = false
     detect()
   end
 end
